@@ -5,28 +5,45 @@ class Program
     // 1) Средний балл команды за все дни (t.Days). Если дней нет — 0.
     // Пример: 95, 93, 90, 97, 100, 97 → 95,33…
     static double Average(TeamResult t)
-    {
-        // TODO: напишите решение здесь
+{
+    if (t.Days.Length == 0)
         return 0;
-    }
+    double sum = 0;
+    foreach (var score in t.Days)
+        sum += score;
+    return sum / t.Days.Length;
+}
 
-    // 2) Отсортируйте массив teams прямо на месте: по убыванию среднего балла (Average),
-    //    при равном среднем — по возрастанию номера команды.
-    //    Сортировку напишите сами (например, пузырьком); Array.Sort и LINQ не используйте.
-    static void SortByAverage(TeamResult[] teams)
+static void SortByAverage(TeamResult[] teams)
+{
+    for (int i = 0; i < teams.Length - 1; i++)
     {
-        // TODO: напишите решение здесь
+        for (int j = 0; j < teams.Length - 1 - i; j++)
+        {
+            double left = Average(teams[j]);
+            double right = Average(teams[j + 1]);
+            if (left < right || (left == right && teams[j].Team > teams[j + 1].Team))
+            {
+                TeamResult temp = teams[j];
+                teams[j] = teams[j + 1];
+                teams[j + 1] = temp;
+            }
+        }
     }
+}
 
-    // 3) Места в рейтинге для уже отсортированного массива: places[i] — место команды teams[i].
-    //    Обычно место = i + 1, но у команд с одинаковым средним место общее,
-    //    а следующая команда получает место по своему номеру в списке.
-    // Пример: средние 95, 90, 90, 85 → места 1, 2, 2, 4
-    static int[] Places(TeamResult[] teams)
+static int[] Places(TeamResult[] teams)
+{
+    int[] places = new int[teams.Length];
+    for (int i = 0; i < teams.Length; i++)
     {
-        // TODO: напишите решение здесь
-        return new int[0];
+        if (i > 0 && Average(teams[i]) == Average(teams[i - 1]))
+            places[i] = places[i - 1];
+        else
+            places[i] = i + 1;
     }
+    return places;
+}
 
     static void Main()
     {
